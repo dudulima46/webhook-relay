@@ -1,3 +1,5 @@
+import { waitUntil } from '@vercel/functions';
+
 const TARGET = 'https://script.google.com/macros/s/AKfycbzQM215HI--WwPKKXJgjMgFgqnyt_ZopyEla_NQDP4y18xaTOeETL1XCLX6la_UH_Nd/exec';
 
 export default async function handler(req, res) {
@@ -6,13 +8,13 @@ export default async function handler(req, res) {
     let body = '';
     if (typeof req.body === 'string') body = req.body;
     else if (req.body) body = JSON.stringify(req.body);
-    try {
-      await fetch(TARGET + qs, {
+    waitUntil(
+      fetch(TARGET + qs, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: body || '{}',
-      });
-    } catch (e) {}
+      }).catch(() => {})
+    );
     res.status(200).json({ ok: true });
     return;
   }
